@@ -1,0 +1,138 @@
+<section class="panel tasks" id="panel-tasks" role="tabpanel" aria-labelledby="tab-tasks">
+  <header class="panel-header">
+    <div>
+      <h2>Tasks</h2>
+      @if (loading()) {
+        <p>Loading…</p>
+      } @else if (loadError()) {
+        <p>Could not load tasks</p>
+      } @else {
+        <p>{{ tasks().length === 1 ? '1 task' : tasks().length + ' tasks' }}</p>
+      }
+    </div>
+    <div class="header-actions">
+      <button type="button" class="secondary" [disabled]="generating() || loading() || formOpen()" (click)="generateTasks()">
+        {{ generating() ? 'Generating…' : 'Generate' }}
+      </button>
+      <button type="button" class="primary" [disabled]="formOpen() || loading() || generating()" (click)="openForm()">
+        Add Task
+      </button>
+    </div>
+  </header>
+
+  <div class="tasks-body">
+    @if (formOpen()) {
+      <form class="task-form" [formGroup]="form" (submit)="createTask()">
+        <div class="field">
+          <label for="task-title">Title</label>
+          <input id="task-title" type="text" formControlName="title" maxlength="200" [disabled]="saving()" />
+          @if (titleError(); as message) {
+            <p class="field-error" role="alert">{{ message }}</p>
+          }
+        </div>
+        <div class="field">
+          <label for="task-description">Description</label>
+          <textarea id="task-description" rows="3" formControlName="description" [disabled]="saving()"></textarea>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="task-estimate">Estimate <span class="optional">(optional)</span></label>
+            <input id="task-estimate" type="number" min="0" step="any" formControlName="estimate" [disabled]="saving()" />
+            @if (estimateError(); as message) {
+              <p class="field-error" role="alert">{{ message }}</p>
+            }
+          </div>
+          <div class="field">
+            <label for="task-story">User Story <span class="optional">(optional)</span></label>
+            <select id="task-story" formControlName="userStoryId" [disabled]="saving() || storiesLoading()">
+              <option [ngValue]="null">No user story</option>
+              @for (story of stories(); track story.id) {
+                <option [ngValue]="story.id">{{ story.title }}</option>
+              }
+            </select>
+            @if (storiesError()) {
+              <p class="field-error">{{ storiesError() }}</p>
+            }
+          </div>
+        </div>
+        @if (saveError()) {
+          <p class="form-error" role="alert">{{ saveError() }}</p>
+        }
+        <div class="form-actions">
+          <button type="button" class="secondary" [disabled]="saving()" (click)="closeForm()">Cancel</button>
+          <button type="submit" class="primary" [disabled]="saving()">Save task</button>
+        </div>
+      </form>
+    }
+
+    @if (statusError()) {
+      <p class="form-error status-error" role="alert">{{ statusError() }}</p>
+    }
+    @if (generateError()) {
+      <p class="form-error status-error" role="alert">{{ generateError() }}</p>
+    }
+    @if (generateNote()) {
+      <p class="generate-note" role="status">{{ generateNote() }}</p>
+    }
+
+    @if (loading()) {
+      <div class="doc-state" role="status">
+        <span class="spinner" aria-hidden="true"></span>
+        Loading tasks…
+      </div>
+    } @else if (loadError()) {
+      <div class="doc-state" role="alert">
+        <p>{{ loadError() }}</p>
+        <button type="button" class="secondary" (click)="loadTasks()">Try again</button>
+      </div>
+    } @else if (tasks().length === 0 && !formOpen()) {
+      <div class="doc-state">
+        <p class="eyebrow">Empty</p>
+        <h3>No tasks yet</h3>
+        <p>Generate tasks from the user stories and specification, or add one yourself. New tasks start as Todo.</p>
+        <div class="doc-actions">
+          <button type="button" class="secondary" [disabled]="generating()" (click)="generateTasks()">
+            {{ generating() ? 'Generating…' : 'Generate' }}
+          </button>
+          <button type="button" class="primary" [disabled]="generating()" (click)="openForm()">Add Task</button>
+        </div>
+      </div>
+    } @else {
+      <ul class="task-list">
+        @for (task of tasks(); track task.id) {
+          <li class="task">
+            <div class="task-top">
+              <h3>{{ task.title }}</h3>
+              <label class="status-field">
+                <span class="visually-hidden">Status for {{ task.title }}</span>
+                <select
+                  [attr.data-status]="task.status"
+                  [disabled]="updatingId() !== null"
+                  (change)="changeStatus(task, $event)"
+                >
+                  @for (status of statuses; track status) {
+                    <option [value]="status" [selected]="status === task.status">{{ statusLabels[status] }}</option>
+                  }
+                </select>
+              </label>
+            </div>
+            <div class="task-body">
+              <p class="label">Description</p>
+              <p class="text">{{ task.description || 'No description' }}</p>
+            </div>
+            <dl class="task-meta">
+              <div>
+                <dt>Estimate</dt>
+                <dd>{{ estimateLabel(task.estimate) }}</dd>
+              </div>
+              <div>
+                <dt>User story</dt>
+                <dd>{{ storyTitle(task.userStoryId) || 'No user story' }}</dd>
+              </div>
+            </dl>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+</section>

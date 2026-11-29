@@ -1,0 +1,307 @@
+<section class="page">
+  <a class="back" routerLink="/">← Projects</a>
+
+  @if (loading()) {
+    <div class="status" role="status">
+      <span class="spinner" aria-hidden="true"></span>
+      Loading project…
+    </div>
+  } @else if (loadError()) {
+    <div class="banner" role="alert">
+      <p>{{ loadError() }}</p>
+      <div class="banner-actions">
+        @if (projectId(); as id) {
+          <button type="button" class="secondary" (click)="loadProject(id)">Try again</button>
+        }
+        <a class="secondary" routerLink="/">Back to projects</a>
+      </div>
+    </div>
+  } @else if (project()) {
+    <header class="page-header">
+      <div>
+        <h1>{{ project()!.name }}</h1>
+        <p class="description">{{ project()!.description || 'No description' }}</p>
+      </div>
+      <p class="meta">Updated {{ project()!.updatedAt | date: 'mediumDate' }}</p>
+    </header>
+
+    @if (building()) {
+      <p class="build-status" role="status">
+        <span class="spinner" aria-hidden="true"></span>
+        {{ buildStatus() }}
+      </p>
+    } @else if (generation()?.errors?.length) {
+      <ul class="build-errors">
+        @for (error of generation()!.errors; track $index) {
+          <li>{{ error }}</li>
+        }
+      </ul>
+    }
+
+    <div class="tabs" role="tablist" aria-label="Project sections" (keydown)="onTabKeydown($event)">
+      @for (tab of tabs; track tab.id) {
+        <button
+          type="button"
+          class="tab"
+          role="tab"
+          [id]="'tab-' + tab.id"
+          [attr.aria-selected]="activeTab() === tab.id"
+          [attr.aria-controls]="'panel-' + tab.id"
+          [attr.tabindex]="activeTab() === tab.id ? 0 : -1"
+          (click)="selectTab(tab.id)"
+        >
+          {{ tab.label }}
+        </button>
+      }
+    </div>
+
+    @if (activeTab() === 'discussion') {
+      <div
+        class="workspace"
+        [class.with-questions]="showQuestionsPanel()"
+        id="panel-discussion"
+        role="tabpanel"
+        aria-labelledby="tab-discussion"
+      >
+        <section class="panel discussion" aria-label="Discussion">
+          <header class="panel-header">
+            <h2>Discussion</h2>
+            <p [class.waiting-note]="waitingForUser()">
+              {{ waitingForUser() ? 'Waiting for your answer' : 'Agents refining this product' }}
+            </p>
+          </header>
+
+          <ol #thread class="thread">
+            @for (message of messages(); track message.id) {
+              <li class="message" [class.own]="message.own">
+                <span class="avatar" aria-hidden="true">{{ initials(message.author) }}</span>
+                <div class="bubble">
+                  <p class="who">
+                    <span class="author">{{ message.author }}</span>
+                    <span class="role">{{ message.role }}</span>
+                  </p>
+                  <p class="body">{{ message.content }}</p>
+                </div>
+              </li>
+            }
+          </ol>
+
+          @if (sending()) {
+            <p class="composer-status" role="status">
+              <span class="spinner" aria-hidden="true"></span>
+              {{ pendingLabel() }}
+            </p>
+          } @else if (waitingForUser()) {
+            <p class="composer-status waiting" role="status">Waiting for your answer.</p>
+          }
+          @if (sendError()) {
+            <p class="composer-status composer-error" role="alert">{{ sendError() }}</p>
+          }
+
+          <form class="composer" (submit)="sendMessage($event)">
+            <label class="visually-hidden" for="discussion-draft">Message</label>
+            <input
+              id="discussion-draft"
+              type="text"
+              [placeholder]="waitingForUser() ? 'Answer the agents' : 'Write a message'"
+              [value]="draft()"
+              [disabled]="sending()"
+              (input)="onDraftInput($event)"
+            />
+            <button type="submit" class="primary" [disabled]="sending() || !draft().trim()">Send</button>
+          </form>
+        </section>
+
+        @if (showQuestionsPanel()) {
+          <section class="panel questions" aria-label="Open questions">
+            @if (questionsError()) {
+              <p class="questions-error" role="alert">{{ questionsError() }}</p>
+            }
+            @if (openQuestions().length > 0) {
+              <div class="questions-bar">
+                <h3>Open questions</h3>
+                <button
+                  type="button"
+                  class="primary"
+                  [disabled]="sending() || !nextQuestionText()"
+                  (click)="discussNextQuestion()"
+                >
+                  Discuss Next Question
+                </button>
+              </div>
+              <ul>
+                @for (question of openQuestions(); track question.id) {
+                  <li class="question">
+                    <span class="badge" [attr.data-status]="question.indicator">{{ question.indicator }}</span>
+                    <p>{{ question.text }}</p>
+                    <button
+                      type="button"
+                      class="secondary"
+                      [disabled]="sending() || isWaitingOn(question.text)"
+                      (click)="discussQuestion(question.text)"
+                    >
+                      {{ isWaitingOn(question.text) ? 'Answering' : 'Discuss' }}
+                    </button>
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+        }
+      </div>
+    } @else if (activeTab() === 'conversations') {
+      <div
+        class="workspace with-questions"
+        id="panel-conversations"
+        role="tabpanel"
+        aria-labelledby="tab-conversations"
+      >
+        <section class="panel discussion" aria-label="Conversation">
+          <header class="panel-header">
+            <h2>{{ selectedConversation()?.topic || 'Conversations' }}</h2>
+            <p>What each agent wrote, including review and revisions.</p>
+          </header>
+          @if (conversationsError()) {
+            <p class="questions-error" role="alert">{{ conversationsError() }}</p>
+          }
+          @if (selectedConversation(); as conversation) {
+            <ol #thread class="thread">
+              @for (message of conversation.messages; track message.id) {
+                <li class="message" [class.own]="message.author === 'You'">
+                  <span class="avatar" aria-hidden="true">{{ initials(message.author) }}</span>
+                  <div class="bubble">
+                    <p class="who">
+                      <span class="author">{{ message.author }}</span>
+                      <span class="role">{{ message.role }}</span>
+                    </p>
+                    <p class="body">{{ message.body }}</p>
+                  </div>
+                </li>
+              }
+            </ol>
+          } @else {
+            <div class="doc-state">
+              <h3>No conversations yet</h3>
+              <p>Agent writing, review, and revisions appear here, one conversation per topic.</p>
+            </div>
+          }
+        </section>
+        <section class="panel questions" aria-label="Conversation topics">
+          <h3>Topics</h3>
+          @if (conversations().length === 0) {
+            <p>Nothing recorded yet.</p>
+          } @else {
+            <ul>
+              @for (conversation of conversations(); track conversation.id) {
+                <li class="question">
+                  <button
+                    type="button"
+                    class="secondary"
+                    [attr.aria-current]="selectedConversationId() === conversation.id ? 'true' : null"
+                    (click)="selectConversation(conversation.id)"
+                  >
+                    {{ conversation.topic }}
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      </div>
+    } @else if (activeTab() === 'specification') {
+      <section
+        class="panel document"
+        id="panel-specification"
+        role="tabpanel"
+        aria-labelledby="tab-specification"
+        aria-label="Specification"
+      >
+        <header class="panel-header">
+          <div class="spec-heading">
+            <div>
+              <h2>Specification</h2>
+              @if (documentLoading()) {
+                <p>Loading specification…</p>
+              } @else if (hasDocumentContent()) {
+                <p>Updated {{ document()!.updatedAt | date: 'medium' }}</p>
+              } @else if (documentError()) {
+                <p>Could not load the specification</p>
+              } @else {
+                <p>No specification yet</p>
+              }
+            </div>
+            @if (hasDocumentContent()) {
+              <button
+                type="button"
+                class="secondary changes-toggle"
+                [attr.aria-pressed]="showingChanges()"
+                [disabled]="changesLoading()"
+                (click)="toggleLatestChanges()"
+              >
+                {{ changesLabel() }}
+              </button>
+            }
+          </div>
+        </header>
+
+        @if (documentLoading()) {
+          <div class="doc-state" role="status">
+            <span class="spinner" aria-hidden="true"></span>
+            Loading specification…
+          </div>
+        } @else if (documentError()) {
+          <div class="doc-state" role="alert">
+            <p>{{ documentError() }}</p>
+            @if (projectId(); as id) {
+              <button type="button" class="secondary" (click)="loadDocument(id)">Try again</button>
+            }
+          </div>
+        } @else if (hasDocumentContent()) {
+          @if (changesNote()) {
+            <p class="diff-legend" role="status">{{ changesNote() }}</p>
+          } @else if (showingChanges()) {
+            <p class="diff-legend">{{ changesLegend() }}</p>
+          }
+          @if (showingChanges()) {
+            <article class="doc diff-view" [innerHTML]="diffHtml()"></article>
+          } @else {
+            <article class="doc" [innerHTML]="specificationMarkdown() | markdown"></article>
+          }
+        } @else {
+          <div class="doc-state">
+            <p class="eyebrow">Empty</p>
+            <h3>No specification yet</h3>
+            <p>This project does not have a specification document. Generate the first version from the project name and description.</p>
+            @if (showGenerateDocument()) {
+              <button type="button" class="primary" [disabled]="sending()" (click)="generateDocument()">
+                Generate Initial Document
+              </button>
+            }
+          </div>
+        }
+      </section>
+    } @else if (activeTab() === 'stories') {
+      <app-user-stories [projectId]="project()!.id" [refresh]="storyRefresh()" />
+    } @else if (activeTab() === 'tasks') {
+      <app-tasks [projectId]="project()!.id" [refresh]="taskRefresh()" />
+    } @else if (activeTab() === 'risks') {
+      <app-risks [projectId]="project()!.id" [refresh]="riskRefresh()" />
+    } @else if (activeTab() === 'decisions') {
+      <app-decisions [projectId]="project()!.id" [refresh]="decisionRefresh()" />
+    } @else if (activeTab() === 'costs') {
+      <app-costs [projectId]="project()!.id" />
+    } @else {
+      <section
+        class="panel placeholder"
+        [id]="'panel-' + activeTab()"
+        role="tabpanel"
+        [attr.aria-labelledby]="'tab-' + activeTab()"
+      >
+        <div class="doc-state">
+          <p class="eyebrow">{{ activeTabLabel() }}</p>
+          <h3>Coming soon</h3>
+        </div>
+      </section>
+    }
+  }
+</section>

@@ -1,0 +1,29 @@
+---
+description: ASP.NET Core backend rules - API design, architecture, and database
+globs: backend/**/*.cs
+alwaysApply: false
+---
+
+# Backend Rules (ASP.NET Core)
+
+## General
+- Use clean and clear API design
+- Follow REST conventions
+- Return proper HTTP status codes
+- Handle errors consistently
+
+## Architecture
+- Keep controllers thin
+- Use services for business logic
+- Separate data access logic
+- Use dependency injection
+
+## Database
+- Use Entity Framework Core
+- PostgreSQL as the database
+- Create clear and simple entities
+- Handle migrations properly
+
+## API
+- Validate inputs
+- Return consistent response formats

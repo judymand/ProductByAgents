@@ -1,0 +1,118 @@
+<section class="panel risks" id="panel-risks" role="tabpanel" aria-labelledby="tab-risks">
+  <header class="panel-header">
+    <div>
+      <h2>Risks</h2>
+      @if (loading()) {
+        <p>Loading…</p>
+      } @else if (loadError()) {
+        <p>Could not load risks</p>
+      } @else {
+        <p>{{ risks().length === 1 ? '1 risk' : risks().length + ' risks' }}</p>
+      }
+    </div>
+    <div class="header-actions">
+      <button type="button" class="secondary" [disabled]="generating() || loading() || formOpen()" (click)="generateRisks()">
+        {{ generating() ? 'Generating…' : 'Generate' }}
+      </button>
+      <button type="button" class="primary" [disabled]="formOpen() || loading() || generating()" (click)="openForm()">
+        Add Risk
+      </button>
+    </div>
+  </header>
+
+  <div class="risks-body">
+    @if (formOpen()) {
+      <form class="risk-form" [formGroup]="form" (submit)="createRisk()">
+        <div class="field">
+          <label for="risk-title">Title</label>
+          <input id="risk-title" type="text" formControlName="title" maxlength="200" [disabled]="saving()" />
+          @if (titleError(); as message) {
+            <p class="field-error" role="alert">{{ message }}</p>
+          }
+        </div>
+        <div class="field">
+          <label for="risk-description">Description</label>
+          <textarea id="risk-description" rows="3" formControlName="description" [disabled]="saving()"></textarea>
+        </div>
+        <div class="field">
+          <label for="risk-severity">Severity</label>
+          <select id="risk-severity" formControlName="severity" [disabled]="saving()">
+            @for (severity of severities; track severity) {
+              <option [value]="severity">{{ severity }}</option>
+            }
+          </select>
+        </div>
+        @if (saveError()) {
+          <p class="form-error" role="alert">{{ saveError() }}</p>
+        }
+        <div class="form-actions">
+          <button type="button" class="secondary" [disabled]="saving()" (click)="closeForm()">Cancel</button>
+          <button type="submit" class="primary" [disabled]="saving()">Save risk</button>
+        </div>
+      </form>
+    }
+
+    @if (statusError()) {
+      <p class="form-error status-error" role="alert">{{ statusError() }}</p>
+    }
+    @if (generateError()) {
+      <p class="form-error status-error" role="alert">{{ generateError() }}</p>
+    }
+    @if (generateNote()) {
+      <p class="generate-note" role="status">{{ generateNote() }}</p>
+    }
+
+    @if (loading()) {
+      <div class="doc-state" role="status">
+        <span class="spinner" aria-hidden="true"></span>
+        Loading risks…
+      </div>
+    } @else if (loadError()) {
+      <div class="doc-state" role="alert">
+        <p>{{ loadError() }}</p>
+        <button type="button" class="secondary" (click)="loadRisks()">Try again</button>
+      </div>
+    } @else if (risks().length === 0 && !formOpen()) {
+      <div class="doc-state">
+        <p class="eyebrow">Empty</p>
+        <h3>No risks yet</h3>
+        <p>Generate risks from the project and specification, or add one yourself. New risks start as Open.</p>
+        <div class="doc-actions">
+          <button type="button" class="secondary" [disabled]="generating()" (click)="generateRisks()">
+            {{ generating() ? 'Generating…' : 'Generate' }}
+          </button>
+          <button type="button" class="primary" [disabled]="generating()" (click)="openForm()">Add Risk</button>
+        </div>
+      </div>
+    } @else {
+      <ul class="risk-list">
+        @for (risk of risks(); track risk.id) {
+          <li class="risk">
+            <div class="risk-top">
+              <div class="risk-heading">
+                <h3>{{ risk.title }}</h3>
+                <span class="severity" [attr.data-severity]="risk.severity">{{ risk.severity }}</span>
+              </div>
+              <label class="status-field">
+                <span class="visually-hidden">Status for {{ risk.title }}</span>
+                <select
+                  [attr.data-status]="risk.status"
+                  [disabled]="updatingId() !== null"
+                  (change)="changeStatus(risk, $event)"
+                >
+                  @for (status of statuses; track status) {
+                    <option [value]="status" [selected]="status === risk.status">{{ status }}</option>
+                  }
+                </select>
+              </label>
+            </div>
+            <div class="risk-body">
+              <p class="label">Description</p>
+              <p class="text">{{ risk.description || 'No description' }}</p>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+</section>

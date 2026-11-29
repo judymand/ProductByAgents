@@ -1,0 +1,116 @@
+<section class="panel stories" id="panel-stories" role="tabpanel" aria-labelledby="tab-stories">
+  <header class="panel-header">
+    <div>
+      <h2>User Stories</h2>
+      @if (loading()) {
+        <p>Loading…</p>
+      } @else if (loadError()) {
+        <p>Could not load stories</p>
+      } @else {
+        <p>{{ stories().length === 1 ? '1 story' : stories().length + ' stories' }}</p>
+      }
+    </div>
+    <div class="header-actions">
+      <button type="button" class="secondary" [disabled]="generating() || loading() || formOpen()" (click)="generateStories()">
+        {{ generating() ? 'Generating…' : 'Generate' }}
+      </button>
+      <button type="button" class="primary" [disabled]="formOpen() || loading() || generating()" (click)="openForm()">
+        Add User Story
+      </button>
+    </div>
+  </header>
+
+  <div class="stories-body">
+  @if (formOpen()) {
+    <form class="story-form" [formGroup]="form" (submit)="createStory()">
+      <div class="field">
+        <label for="story-title">Title</label>
+        <input id="story-title" type="text" formControlName="title" maxlength="200" [disabled]="saving()" />
+        @if (titleError(); as message) {
+          <p class="field-error" role="alert">{{ message }}</p>
+        }
+      </div>
+      <div class="field">
+        <label for="story-description">Description</label>
+        <textarea id="story-description" rows="3" formControlName="description" [disabled]="saving()"></textarea>
+      </div>
+      <div class="field">
+        <label for="story-criteria">Acceptance Criteria</label>
+        <textarea id="story-criteria" rows="3" formControlName="acceptanceCriteria" [disabled]="saving()"></textarea>
+      </div>
+      @if (saveError()) {
+        <p class="form-error" role="alert">{{ saveError() }}</p>
+      }
+      <div class="form-actions">
+        <button type="button" class="secondary" [disabled]="saving()" (click)="closeForm()">Cancel</button>
+        <button type="submit" class="primary" [disabled]="saving()">Save story</button>
+      </div>
+    </form>
+  }
+
+  @if (statusError()) {
+    <p class="form-error status-error" role="alert">{{ statusError() }}</p>
+  }
+  @if (generateError()) {
+    <p class="form-error status-error" role="alert">{{ generateError() }}</p>
+  }
+  @if (generateNote()) {
+    <p class="generate-note" role="status">{{ generateNote() }}</p>
+  }
+
+  @if (loading()) {
+    <div class="doc-state" role="status">
+      <span class="spinner" aria-hidden="true"></span>
+      Loading user stories…
+    </div>
+  } @else if (loadError()) {
+    <div class="doc-state" role="alert">
+      <p>{{ loadError() }}</p>
+      <button type="button" class="secondary" (click)="loadStories()">Try again</button>
+    </div>
+  } @else if (stories().length === 0 && !formOpen()) {
+    <div class="doc-state">
+      <p class="eyebrow">Empty</p>
+      <h3>No user stories yet</h3>
+      <p>Generate stories from the specification, or add one yourself. New stories start as Draft.</p>
+      <div class="doc-actions">
+        <button type="button" class="secondary" [disabled]="generating()" (click)="generateStories()">
+          {{ generating() ? 'Generating…' : 'Generate' }}
+        </button>
+        <button type="button" class="primary" [disabled]="generating()" (click)="openForm()">Add User Story</button>
+      </div>
+    </div>
+  } @else {
+    <ul class="story-list">
+      @for (story of stories(); track story.id) {
+        <li class="story">
+          <div class="story-top">
+            <h3>{{ story.title }}</h3>
+            <label class="status-field">
+              <span class="visually-hidden">Status for {{ story.title }}</span>
+              <select
+                [attr.data-status]="story.status"
+                [disabled]="updatingId() !== null"
+                [value]="story.status"
+                (change)="changeStatus(story, $event)"
+              >
+                @for (status of statuses; track status) {
+                  <option [value]="status">{{ status }}</option>
+                }
+              </select>
+            </label>
+          </div>
+          <div class="story-body">
+            <p class="label">Description</p>
+            <p class="text">{{ story.description || 'No description' }}</p>
+          </div>
+          <div class="story-body">
+            <p class="label">Acceptance Criteria</p>
+            <p class="text">{{ story.acceptanceCriteria || 'No acceptance criteria' }}</p>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+  </div>
+</section>

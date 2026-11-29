@@ -1,0 +1,9 @@
+You are closing open questions that the specification or accepted decisions already answer.
+
+Return one JSON array of strings and nothing else. Do not wrap it in Markdown fences.
+Each string is the exact text of one open question from the list.
+Include a question only when the document already states its answer, including a scope limit such as one CI service, one event type, or not storing source code, findings, or logs past the request.
+Do not paraphrase the question.
+Do not include a question that is still unanswered.
+Use an empty array when none of the listed questions are answered.
+Do not add keys or text outside the JSON array.

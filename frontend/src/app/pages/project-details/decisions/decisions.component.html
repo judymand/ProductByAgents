@@ -1,0 +1,107 @@
+<section class="panel decisions" id="panel-decisions" role="tabpanel" aria-labelledby="tab-decisions">
+  <header class="panel-header">
+    <div>
+      <h2>Decisions</h2>
+      @if (loading()) {
+        <p>Loading…</p>
+      } @else if (loadError()) {
+        <p>Could not load decisions</p>
+      } @else {
+        <p>{{ decisions().length === 1 ? '1 decision' : decisions().length + ' decisions' }}</p>
+      }
+    </div>
+    <div class="header-actions">
+      <button type="button" class="secondary" [disabled]="generating() || loading() || formOpen()" (click)="generateDecisions()">
+        {{ generating() ? 'Generating…' : 'Generate' }}
+      </button>
+      <button type="button" class="primary" [disabled]="formOpen() || loading() || generating()" (click)="openForm()">
+        Add Decision
+      </button>
+    </div>
+  </header>
+
+  <div class="decisions-body">
+    @if (formOpen()) {
+      <form class="decision-form" [formGroup]="form" (submit)="createDecision()">
+        <div class="field">
+          <label for="decision-title">Title</label>
+          <input id="decision-title" type="text" formControlName="title" maxlength="200" [disabled]="saving()" />
+          @if (titleError(); as message) {
+            <p class="field-error" role="alert">{{ message }}</p>
+          }
+        </div>
+        <div class="field">
+          <label for="decision-description">Description</label>
+          <textarea id="decision-description" rows="3" formControlName="description" [disabled]="saving()"></textarea>
+        </div>
+        @if (saveError()) {
+          <p class="form-error" role="alert">{{ saveError() }}</p>
+        }
+        <div class="form-actions">
+          <button type="button" class="secondary" [disabled]="saving()" (click)="closeForm()">Cancel</button>
+          <button type="submit" class="primary" [disabled]="saving()">Save decision</button>
+        </div>
+      </form>
+    }
+
+    @if (statusError()) {
+      <p class="form-error status-error" role="alert">{{ statusError() }}</p>
+    }
+    @if (generateError()) {
+      <p class="form-error status-error" role="alert">{{ generateError() }}</p>
+    }
+    @if (generateNote()) {
+      <p class="generate-note" role="status">{{ generateNote() }}</p>
+    }
+
+    @if (loading()) {
+      <div class="doc-state" role="status">
+        <span class="spinner" aria-hidden="true"></span>
+        Loading decisions…
+      </div>
+    } @else if (loadError()) {
+      <div class="doc-state" role="alert">
+        <p>{{ loadError() }}</p>
+        <button type="button" class="secondary" (click)="loadDecisions()">Try again</button>
+      </div>
+    } @else if (decisions().length === 0 && !formOpen()) {
+      <div class="doc-state">
+        <p class="eyebrow">Empty</p>
+        <h3>No decisions yet</h3>
+        <p>Generate decisions from the project and specification, or add one yourself. New decisions start as Proposed.</p>
+        <div class="doc-actions">
+          <button type="button" class="secondary" [disabled]="generating()" (click)="generateDecisions()">
+            {{ generating() ? 'Generating…' : 'Generate' }}
+          </button>
+          <button type="button" class="primary" [disabled]="generating()" (click)="openForm()">Add Decision</button>
+        </div>
+      </div>
+    } @else {
+      <ul class="decision-list">
+        @for (decision of decisions(); track decision.id) {
+          <li class="decision">
+            <div class="decision-top">
+              <h3>{{ decision.title }}</h3>
+              <label class="status-field">
+                <span class="visually-hidden">Status for {{ decision.title }}</span>
+                <select
+                  [attr.data-status]="decision.status"
+                  [disabled]="updatingId() !== null"
+                  (change)="changeStatus(decision, $event)"
+                >
+                  @for (status of statuses; track status) {
+                    <option [value]="status" [selected]="status === decision.status">{{ status }}</option>
+                  }
+                </select>
+              </label>
+            </div>
+            <div class="decision-body">
+              <p class="label">Description</p>
+              <p class="text">{{ decision.description || 'No description' }}</p>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+</section>

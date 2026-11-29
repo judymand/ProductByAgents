@@ -1,0 +1,28 @@
+---
+description: Python agents rules - agent design, prompts, and integration
+globs: agents/**/*.py
+alwaysApply: false
+---
+
+# Agents Rules (Python)
+
+## General
+- Each agent has a single clear responsibility
+- Keep prompts focused and concise
+- Prefer structured outputs (JSON when possible)
+
+## Agent Design
+- Agents should have distinct perspectives
+- Avoid agents agreeing too easily
+- Include mechanisms to prevent infinite loops
+- Limit the number of discussion rounds
+
+## Prompts
+- Be explicit about the agent's role
+- Define what the agent should and should not do
+- Ask for clear and actionable outputs
+
+## Integration
+- The Python service exposes clear endpoints
+- Return results in a consistent format
+- Handle errors gracefully

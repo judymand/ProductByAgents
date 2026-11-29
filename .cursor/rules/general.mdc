@@ -1,0 +1,35 @@
+---
+description: General project rules for ProductByAgents - architecture, tech stack, and coding principles
+alwaysApply: true
+---
+
+# General Rules - ProductByAgents
+
+## Project
+Multi-Agent Product Definition platform.
+Agents refine ideas into specifications, architecture, and tasks.
+
+## Tech Stack
+- Frontend: Angular
+- Backend: ASP.NET Core
+- Agents: Python
+- Database: PostgreSQL
+
+## Architecture Principles
+- Angular communicates only with .NET API
+- .NET communicates with Python agents service
+- .NET is responsible for all database operations
+- Python handles only agent logic and discussions
+- Clear separation of concerns
+
+## Code Style
+- Write clean, readable, and maintainable code
+- Use meaningful names
+- Prefer simplicity over cleverness
+- Avoid over-engineering
+- Build incrementally
+
+## General Behavior
+- Ask for clarification when requirements are unclear
+- Do not assume missing details
+- Keep solutions focused on the current task

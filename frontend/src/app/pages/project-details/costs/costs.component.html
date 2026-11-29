@@ -1,0 +1,65 @@
+<section class="panel costs" id="panel-costs" role="tabpanel" aria-labelledby="tab-costs">
+  <header class="panel-header">
+    <div>
+      <h2>Costs</h2>
+      @if (loading()) {
+        <p>Loading…</p>
+      } @else if (loadError()) {
+        <p>Could not load costs</p>
+      } @else {
+        <p>Approximate Claude Haiku pricing</p>
+      }
+    </div>
+    @if (!loading() && !loadError()) {
+      <p class="total">Total {{ money(total()) }}</p>
+    }
+  </header>
+
+  <div class="costs-body">
+    @if (loading()) {
+      <div class="doc-state" role="status">
+        <span class="spinner" aria-hidden="true"></span>
+        Loading costs…
+      </div>
+    } @else if (loadError()) {
+      <div class="doc-state" role="alert">
+        <p>{{ loadError() }}</p>
+        <button type="button" class="secondary" (click)="loadCosts()">Try again</button>
+      </div>
+    } @else if (costs().length === 0) {
+      <div class="doc-state">
+        <p class="eyebrow">Empty</p>
+        <h3>No usage yet</h3>
+        <p>Costs appear after the initial generation, a discussion, or a document update.</p>
+      </div>
+    } @else {
+      <p class="rates">Input $0.25 per 1M tokens. Output $1.25 per 1M tokens.</p>
+      @for (group of groups(); track group.type) {
+        <section class="group">
+          <header class="group-header">
+            <h3>{{ group.title }}</h3>
+            <p>{{ money(group.total) }}</p>
+          </header>
+          @if (group.items.length === 0) {
+            <p class="empty">None yet</p>
+          } @else {
+            <ul>
+              @for (item of group.items; track item.id) {
+                <li>
+                  <div>
+                    <p class="description">{{ item.description }}</p>
+                    <p class="meta">
+                      {{ tokens(item.inputTokens) }} input · {{ tokens(item.outputTokens) }} output
+                      · {{ item.createdAt | date: 'medium' }}
+                    </p>
+                  </div>
+                  <p class="amount">{{ money(item.cost) }}</p>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      }
+    }
+  </div>
+</section>

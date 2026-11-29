@@ -1,0 +1,31 @@
+---
+description: Angular frontend rules - components, UI/UX, and structure
+globs: frontend/**/*.{ts,html,scss,css}
+alwaysApply: false
+---
+
+# Frontend Rules (Angular)
+
+## General
+- Use standalone components
+- Prefer reactive forms when forms are needed
+- Keep components focused and small
+
+## UI / UX
+- Clean, modern, and minimal design
+- Generous white space
+- Clear visual hierarchy
+- Consistent spacing and typography
+- Subtle shadows and rounded corners
+- Mobile-friendly / responsive
+
+## Style
+- Prefer Tailwind CSS if used
+- Avoid cluttered interfaces
+- Make important actions clear
+- Use loading states and empty states
+
+## Structure
+- Organize by feature when possible
+- Keep services for API calls
+- Do not put business logic in components

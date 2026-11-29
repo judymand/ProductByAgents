@@ -1,0 +1,46 @@
+This is one turn in a bounded discussion of a single open question.
+These turn rules override your usual response shape.
+
+Open question:
+{{ question }}
+
+Round {{ round_number }} of {{ max_rounds }}.
+
+Existing specification:
+{{ document }}
+
+Discussion so far:
+{{ transcript }}
+
+Reply in plain text, in at most 80 words.
+Stay on this question. Do not discuss any other question.
+Do not write specification section text.
+
+If the latest answer from the user still leaves this question open — it gives two alternatives, or it omits the fact this question asks — ask for that one missing fact only.
+Do not add a constraint, a requirement, or a risk.
+Do not emit NEW_QUESTION on this turn.
+End with:
+DECISION: ask_user
+
+When the transcript already contains one concrete answer to this question, restate that answer in one sentence and end with:
+DECISION: resolved
+Do not ask for the answer again.
+Do not add a further constraint, requirement, or risk.
+A different question that is still open does not block this.
+
+If you notice a different unanswered question, and this question itself is not waiting on the user, put it on its own line and do not discuss it:
+NEW_QUESTION: one unanswered question
+Do not emit NEW_QUESTION when that matter is already in Open Questions, even if the wording differs.
+A question the user has not answered yet stays the existing question.
+
+If the transcript includes a review that is not exactly "Approved", fix only the answer to this question.
+Ignore review points about other questions, missing specification wording, tests, or new requirements.
+If this question already has one concrete answer, end with DECISION: resolved.
+
+Otherwise end with exactly one of these lines:
+DECISION: continue
+DECISION: stuck
+
+Use continue only when this question itself still has a disagreement that can move forward without the user.
+Use stuck when you have no new point on this question.
+Do not add anything after the decision line.

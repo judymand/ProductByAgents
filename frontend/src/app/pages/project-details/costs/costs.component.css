@@ -1,0 +1,163 @@
+.panel,
+.panel-header,
+.group-header,
+li {
+  display: flex;
+}
+
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+}
+
+.panel {
+  flex-direction: column;
+  min-height: 420px;
+  max-height: calc(100vh - 280px);
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(20, 32, 51, 0.04);
+}
+
+.panel-header,
+.group-header {
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 16px;
+}
+
+.panel-header {
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.panel-header h2,
+.group-header h3 {
+  font-size: 1rem;
+}
+
+.panel-header p,
+.meta,
+.empty,
+.rates,
+.doc-state p {
+  color: var(--muted);
+}
+
+.panel-header p {
+  margin-top: 2px;
+  font-size: 0.82rem;
+}
+
+.total,
+.amount,
+.group-header p {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.total {
+  font-size: 1.15rem;
+}
+
+.costs-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 8px 0 16px;
+}
+
+.rates {
+  margin: 8px 18px 4px;
+  font-size: 0.82rem;
+}
+
+.group {
+  padding: 12px 18px 4px;
+}
+
+.group-header {
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+
+.group-header p {
+  color: var(--ink);
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+}
+
+li {
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.description {
+  line-height: 1.4;
+}
+
+.meta,
+.empty {
+  margin-top: 2px;
+  font-size: 0.8rem;
+}
+
+.amount {
+  flex: none;
+}
+
+.doc-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 28px 18px;
+}
+
+.eyebrow {
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.doc-state h3 {
+  font-size: 1.15rem;
+}
+
+.secondary {
+  margin-top: 4px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--line);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

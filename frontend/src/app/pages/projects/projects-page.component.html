@@ -1,0 +1,101 @@
+<section class="page">
+  <div class="page-header">
+    <div>
+      <h1>Projects</h1>
+      <p>Ideas you are turning into specifications, architecture, and tasks.</p>
+    </div>
+    <button type="button" class="primary" (click)="openDialog()">New project</button>
+  </div>
+
+  @if (loading()) {
+    <div class="status" role="status">
+      <span class="spinner" aria-hidden="true"></span>
+      Loading projects…
+    </div>
+  } @else if (loadError()) {
+    <div class="banner" role="alert">
+      <p>{{ loadError() }}</p>
+      <button type="button" class="secondary" (click)="loadProjects()">Try again</button>
+    </div>
+  } @else if (projects().length === 0) {
+    <div class="empty">
+      <h2>No projects yet</h2>
+      <p>Create a project to capture a name and a short description.</p>
+      <button type="button" class="primary" (click)="openDialog()">Create a project</button>
+    </div>
+  } @else {
+    <ul class="project-list">
+      @for (project of projects(); track project.id) {
+        <li>
+          <a class="project-card" [routerLink]="['/projects', project.id]">
+            <h2>{{ project.name }}</h2>
+            <p class="description">
+              {{ project.description || 'No description' }}
+            </p>
+            <p class="meta">Created {{ project.createdAt | date: 'mediumDate' }}</p>
+          </a>
+        </li>
+      }
+    </ul>
+  }
+</section>
+
+@if (dialogOpen()) {
+  <div class="backdrop" (click)="closeDialog()">
+    <div
+      class="dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="create-project-title"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="dialog-header">
+        <h2 id="create-project-title">New project</h2>
+        <button
+          type="button"
+          class="icon-button"
+          aria-label="Close"
+          (click)="closeDialog()"
+          [disabled]="saving()"
+        >
+          ×
+        </button>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="createProject()">
+        <label for="project-name">Name</label>
+        <input
+          id="project-name"
+          type="text"
+          formControlName="name"
+          maxlength="200"
+          autocomplete="off"
+          autofocus
+        />
+        @if (nameError(); as error) {
+          <p class="field-error">{{ error }}</p>
+        }
+
+        <label for="project-description">Description</label>
+        <textarea
+          id="project-description"
+          formControlName="description"
+          rows="4"
+          maxlength="4000"
+          placeholder="What is this product about?"
+        ></textarea>
+
+        @if (saveError()) {
+          <p class="field-error" role="alert">{{ saveError() }}</p>
+        }
+
+        <div class="dialog-actions">
+          <button type="button" class="secondary" (click)="closeDialog()" [disabled]="saving()">Cancel</button>
+          <button type="submit" class="primary" [disabled]="saving()">
+            {{ saving() ? 'Creating…' : 'Create project' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
