@@ -175,15 +175,9 @@ class OpenQuestionDiscussion:
         start = _agent_rounds(turns) + 1
         for round_number in range(start, limit + 1):
             speaker = self._speakers[(round_number - 1) % len(self._speakers)]
-            raw = speaker.respond(
-                self._prompts.render(
-                    "discussion_turn.j2",
-                    question=topic,
-                    round_number=round_number,
-                    max_rounds=limit,
-                    document=_document_text(sections, stored),
-                    transcript=_transcript(turns),
-                )
+            raw = speaker.complete_turn(
+                self._prompts.render("discussion_turn.j2", role=speaker.role),
+                _turn_message(topic, round_number, limit, sections, stored, turns),
             )
             decision, message, found = split_turn(raw)
             if decision != "ask_user":
@@ -391,6 +385,23 @@ def _similar(left: str, right: str) -> bool:
     if not a or not b:
         return False
     return SequenceMatcher(None, a, b).ratio() >= _SIMILARITY
+
+
+def _turn_message(
+    question: str,
+    round_number: int,
+    max_rounds: int,
+    sections: dict[str, str],
+    questions: list[StoredQuestion],
+    turns: list[DiscussionTurn],
+) -> str:
+    """The turn context. Format rules stay in the system prompt."""
+    return (
+        f"Open question:\n{question}\n\n"
+        f"Round {round_number} of {max_rounds}.\n\n"
+        f"Existing specification:\n{_document_text(sections, questions)}\n\n"
+        f"Discussion so far:\n{_transcript(turns)}"
+    )
 
 
 def _transcript(turns: list[DiscussionTurn]) -> str:

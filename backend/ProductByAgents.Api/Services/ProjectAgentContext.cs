@@ -71,6 +71,18 @@ public static class ProjectAgentContext
         return Finish(text);
     }
 
+    public static string? ForSpecificationSync(
+        DocumentResponse? document,
+        IReadOnlyList<DecisionResponse>? decisions,
+        IReadOnlyList<TaskResponse>? tasks)
+    {
+        var text = new StringBuilder();
+        AppendSpecification(text, document);
+        AppendAcceptedDecisions(text, decisions);
+        AppendTasks(text, tasks);
+        return Finish(text);
+    }
+
     public static string? ForRisks(
         DocumentResponse? document,
         IReadOnlyList<DecisionResponse>? decisions,
@@ -163,6 +175,38 @@ public static class ProjectAgentContext
             {
                 text.Append("Acceptance criteria: ");
                 text.Append(story.AcceptanceCriteria.Trim());
+            }
+        }
+    }
+
+    private static void AppendTasks(StringBuilder text, IReadOnlyList<TaskResponse>? tasks)
+    {
+        if (tasks is null || tasks.Count == 0)
+        {
+            return;
+        }
+
+        AppendBreak(text);
+        text.Append("## Tasks");
+        foreach (var task in tasks)
+        {
+            if (string.IsNullOrWhiteSpace(task.Title))
+            {
+                continue;
+            }
+
+            text.AppendLine();
+            text.AppendLine();
+            text.Append("### ");
+            text.AppendLine(task.Title.Trim());
+            if (task.UserStoryId is null)
+            {
+                text.AppendLine("Foundation task.");
+            }
+
+            if (!string.IsNullOrWhiteSpace(task.Description))
+            {
+                text.AppendLine(task.Description.Trim());
             }
         }
     }

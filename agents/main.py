@@ -52,7 +52,9 @@ class AgentTurnRequest(BaseModel):
 class GeneratedRisk(BaseModel):
     title: str
     description: str
+    impact: str
     severity: str
+    mitigation: str
 
 
 class GeneratedDecision(BaseModel):
@@ -245,6 +247,37 @@ def reconcile_open_questions(request: AgentTurnRequest) -> ResolvedQuestionsResp
         raise HTTPException(status_code=500, detail="The open questions could not be reconciled.") from exc
 
     return ResolvedQuestionsResponse(items=items, usage=usage)
+
+
+class SpecificationSyncResponse(BaseModel):
+    initialScope: str | None = None
+    userFlow: str | None = None
+    architecture: str | None = None
+    edgeCases: str | None = None
+    usage: TokenUsageModel
+
+
+@app.post("/specifications/sync", response_model=SpecificationSyncResponse)
+def sync_specification(request: AgentTurnRequest) -> SpecificationSyncResponse:
+    try:
+        with track_usage() as ledger:
+            sections = specification_agent.sync(request.message, request.context)
+            usage = _usage_model(ledger.total())
+    except LlmConfigurationError as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+    except LlmCallError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+    except Exception as exc:
+        logger.exception("Specification sync failed")
+        raise HTTPException(status_code=500, detail="The specification could not be aligned.") from exc
+
+    return SpecificationSyncResponse(
+        initialScope=sections.get("initialScope"),
+        userFlow=sections.get("userFlow"),
+        architecture=sections.get("architecture"),
+        edgeCases=sections.get("edgeCases"),
+        usage=usage,
+    )
 
 
 class SpecificationRequest(BaseModel):

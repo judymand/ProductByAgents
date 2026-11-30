@@ -6,9 +6,12 @@ namespace ProductByAgents.Api.Services;
 public static class ArtifactCandidateFilter
 {
     public const double NearDuplicateThreshold = 0.55;
-    public const int MaxUserStories = 8;
-    public const int MaxTasks = 16;
-    public const int MaxTasksPerStory = 2;
+    public const int MaxUserStories = 16;
+    public const int UserStoryRevisionAllowance = 4;
+    public const int MaxUserStoriesAfterRevision = MaxUserStories + UserStoryRevisionAllowance;
+    public const int MaxFoundationTasks = 6;
+    public const int MaxTasksPerStory = 4;
+    public const int MaxTasks = MaxFoundationTasks + (MaxTasksPerStory * MaxUserStories);
     public const int MaxRisks = 6;
     public const int MaxDecisions = 8;
 
@@ -46,27 +49,48 @@ public static class ArtifactCandidateFilter
         IReadOnlyList<TaskResponse> existing,
         IReadOnlyList<UserStoryResponse> stories)
     {
-        var room = Math.Max(0, MaxTasks - existing.Count);
         var counts = new Dictionary<int, int>();
         var titlesByStory = new Dictionary<int, List<string>>();
+        var foundationTitles = new List<string>();
         var normalizedTitles = new HashSet<string>(StringComparer.Ordinal);
+        var foundationCount = 0;
         foreach (var task in existing)
         {
+            if (task.UserStoryId is null && !string.IsNullOrWhiteSpace(task.Title))
+            {
+                foundationCount++;
+                foundationTitles.Add(task.Title.Trim());
+            }
+
             RememberTitle(task.Title, task.UserStoryId, titlesByStory, normalizedTitles, counts);
         }
 
         var added = new List<LinkedTask>();
         foreach (var task in incoming)
         {
-            if (added.Count >= room)
-            {
-                break;
-            }
-
             var name = task.Title?.Trim() ?? string.Empty;
             var normalized = Normalize(name);
+            if (name.Length == 0 || normalized.Length == 0 || normalizedTitles.Contains(normalized))
+            {
+                continue;
+            }
+
+            if (string.IsNullOrWhiteSpace(task.UserStoryTitle))
+            {
+                if (foundationCount >= MaxFoundationTasks || IsNearDuplicate(name, foundationTitles))
+                {
+                    continue;
+                }
+
+                foundationCount++;
+                foundationTitles.Add(name);
+                normalizedTitles.Add(normalized);
+                added.Add(new LinkedTask(task, null));
+                continue;
+            }
+
             var storyId = MatchStory(task.UserStoryTitle, stories);
-            if (name.Length == 0 || normalized.Length == 0 || storyId is null || normalizedTitles.Contains(normalized))
+            if (storyId is null || IsNearDuplicate(name, foundationTitles))
             {
                 continue;
             }
@@ -87,6 +111,49 @@ public static class ArtifactCandidateFilter
         }
 
         return added;
+    }
+
+    public static string? TaskCoverageGap(
+        IReadOnlyList<UserStoryResponse> stories,
+        IReadOnlyList<TaskResponse> existing,
+        IEnumerable<GeneratedTask> incoming)
+    {
+        var covered = new HashSet<int>();
+        foreach (var task in existing)
+        {
+            if (task.UserStoryId is int storyId)
+            {
+                covered.Add(storyId);
+            }
+        }
+
+        foreach (var linked in TakeTasks(incoming, existing, stories))
+        {
+            if (linked.UserStoryId is int storyId)
+            {
+                covered.Add(storyId);
+            }
+        }
+
+        var missing = stories
+            .Where(story => !covered.Contains(story.Id) && !string.IsNullOrWhiteSpace(story.Title))
+            .Select(story => story.Title.Trim())
+            .ToList();
+        if (missing.Count == 0)
+        {
+            return null;
+        }
+
+        var text = new StringBuilder();
+        text.AppendLine("Coverage check failed. These user stories have no task:");
+        foreach (var title in missing)
+        {
+            text.Append("- ");
+            text.AppendLine(title);
+        }
+
+        text.Append("Add at least one task for each listed story. Set userStoryTitle to that story's title. Keep tasks that already cover other stories.");
+        return text.ToString().Trim();
     }
 
     public static bool IsNearDuplicate(string title, IReadOnlyList<string> existing)
@@ -265,4 +332,4 @@ public static class ArtifactCandidateFilter
     }
 }
 
-public readonly record struct LinkedTask(GeneratedTask Task, int UserStoryId);
+public readonly record struct LinkedTask(GeneratedTask Task, int? UserStoryId);

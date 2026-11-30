@@ -12,7 +12,11 @@ public class Risk
 
     public string Description { get; set; } = string.Empty;
 
+    public string Impact { get; set; } = string.Empty;
+
     public string Severity { get; set; } = RiskSeverity.Low;
+
+    public string Mitigation { get; set; } = string.Empty;
 
     public string Status { get; set; } = RiskStatus.Open;
 

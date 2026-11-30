@@ -11,7 +11,9 @@ export interface Risk {
   projectId: number;
   title: string;
   description: string;
+  impact: string;
   severity: RiskSeverity;
+  mitigation: string;
   status: RiskStatus;
   createdAt: string;
   updatedAt: string;
@@ -20,6 +22,8 @@ export interface Risk {
 export interface RiskRequest {
   title: string;
   description: string;
+  impact: string;
   severity: RiskSeverity;
+  mitigation: string;
   status?: RiskStatus;
 }

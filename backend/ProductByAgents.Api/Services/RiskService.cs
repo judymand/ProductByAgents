@@ -59,7 +59,9 @@ public class RiskService(AppDbContext db) : IRiskService
             ProjectId = projectId,
             Title = request.Title.Trim(),
             Description = request.Description?.Trim() ?? string.Empty,
+            Impact = request.Impact?.Trim() ?? string.Empty,
             Severity = RiskSeverity.OrDefault(request.Severity),
+            Mitigation = request.Mitigation?.Trim() ?? string.Empty,
             Status = RiskStatus.OrDefault(request.Status),
             CreatedAt = now,
             UpdatedAt = now
@@ -87,7 +89,9 @@ public class RiskService(AppDbContext db) : IRiskService
             ProjectId = projectId,
             Title = TrimTitle(request.Title),
             Description = request.Description?.Trim() ?? string.Empty,
+            Impact = request.Impact?.Trim() ?? string.Empty,
             Severity = RiskSeverity.OrDefault(request.Severity),
+            Mitigation = request.Mitigation?.Trim() ?? string.Empty,
             Status = RiskStatus.OrDefault(request.Status),
             CreatedAt = now,
             UpdatedAt = now
@@ -118,7 +122,9 @@ public class RiskService(AppDbContext db) : IRiskService
 
         risk.Title = request.Title.Trim();
         risk.Description = request.Description?.Trim() ?? string.Empty;
+        risk.Impact = request.Impact?.Trim() ?? string.Empty;
         risk.Severity = RiskSeverity.OrDefault(request.Severity);
+        risk.Mitigation = request.Mitigation?.Trim() ?? string.Empty;
         risk.Status = RiskStatus.OrDefault(request.Status);
         risk.UpdatedAt = DateTime.UtcNow;
 
@@ -163,7 +169,9 @@ public class RiskService(AppDbContext db) : IRiskService
             risk.ProjectId,
             risk.Title,
             risk.Description,
+            risk.Impact,
             risk.Severity,
+            risk.Mitigation,
             risk.Status,
             risk.CreatedAt,
             risk.UpdatedAt);

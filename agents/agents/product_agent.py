@@ -39,13 +39,16 @@ class ProductAgent(BaseAgent):
             return json.dumps(self.generate(message, context))
         return self._complete(self._prompts["discussion"], message, context)
 
+    def complete_turn(self, system_prompt: str, message: str) -> str:
+        return self._llm().complete(system_prompt, message)
+
     def generate(
         self,
         message: str,
         context: str | None = None,
         review: str | None = None,
     ) -> list[dict[str, str]]:
-        raw = self._complete(self._prompts["generation"], message, context, max_tokens=4096, review=review)
+        raw = self._complete(self._prompts["generation"], message, context, max_tokens=8192, review=review)
         return parse_user_stories(raw)
 
     def _complete(
@@ -95,7 +98,11 @@ def _user_message(message: str, context: str | None, review: str | None = None) 
         user_message = (
             f"{user_message}\n\nReviewer comments on the previous draft:\n{review.strip()}\n"
             "Return a revised list that addresses these comments. "
-            "Keep items the reviewer did not question."
+            "Keep items the reviewer did not question. "
+            "If you split one item into several, keep the other items. "
+            "You may return up to 20 items. "
+            "Do not drop an item to stay at 16. "
+            "If the list would exceed 20, merge overlapping items and keep their requirements."
         )
     return user_message
 

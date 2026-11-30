@@ -8,6 +8,7 @@ public static class ProjectGenerationSteps
     public const string Risks = "risks";
     public const string Decisions = "decisions";
     public const string OpenQuestions = "open-questions";
+    public const string SpecificationSync = "specification-sync";
     public const string Complete = "complete";
 }
 

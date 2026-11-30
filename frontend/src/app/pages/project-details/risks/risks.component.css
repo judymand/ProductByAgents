@@ -205,6 +205,10 @@ select:focus {
   margin-top: 12px;
 }
 
+.risk-body + .risk-body {
+  margin-top: 10px;
+}
+
 .label {
   font-size: 0.72rem;
   font-weight: 700;

@@ -8,11 +8,15 @@ Each item uses exactly these keys:
 title is a short name for the story.
 description states who the user is, what they need, and why.
 acceptanceCriteria states how to tell the story is done.
-Return at most 8 stories, only for the first version described in initial scope. Put the most important first.
+On a first draft, return at most 16 stories, only for the first version described in initial scope. Put the most important first.
 Do not include market research, pilots, labeling programs, pricing plans, self-hosted deployment, or other enterprise paths unless the description explicitly requires them.
 When already recorded titles are listed, return only stories that are not already listed.
 Include only stories grounded in the message and any existing document.
 Do not invent stories the material does not support.
 Use an empty array when there is no concrete story left to add.
 When reviewer comments are included, revise the previous draft in the existing document. Keep stories the reviewer did not question.
+If the reviewer asks you to split a story, replace that story with the smaller stories and keep every other story.
+A revision may contain up to 20 stories so a split does not drop a story from the end of the list.
+Do not drop a requirement to stay at 16.
+If a revision would exceed 20 stories, merge overlapping stories until it fits, and keep every requirement inside the merged story.
 Do not add keys or text outside the JSON array.

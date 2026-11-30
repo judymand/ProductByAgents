@@ -31,7 +31,7 @@ The API is available at http://127.0.0.1:8000. Interactive docs are at http://12
 | --- | --- | --- |
 | Product Agent | Product Manager | Discussion replies and user stories |
 | Engineer Agent | Software Engineer | Open-question discussion and tasks |
-| Specification Agent | Product Manager | The specification and reconciling answered questions |
+| Specification Agent | Product Manager | The specification, closing answered questions, and aligning the specification with later decisions and tasks |
 | Risk Agent | Risk Analyst | Risks |
 | Decision Agent | Decision Analyst | Decisions |
 | Reviewer Agent | Reviewer | Checking a specification, user stories, tasks, risks, decisions, or a discussion |
@@ -45,13 +45,14 @@ Every endpoint is `POST` and returns JSON. Generation and discussion responses i
 | `/discuss` | A Product Agent reply. Body: `project_id`, `message`, optional `context`. |
 | `/specifications` | Specification sections and open questions. Body: `name`, optional `description`, `review`, and `previous`. |
 | `/user-stories/generate` | User stories from the Product Agent in generation mode. |
-| `/tasks/generate` | Tasks from the Engineer Agent in generation mode. |
+| `/tasks/generate` | Tasks from the Engineer Agent: shared foundation tasks, then feature tasks for one user story at a time. |
 | `/risks/generate` | Risks. |
 | `/decisions/generate` | Decisions. |
 | `/risks/discuss` | A plain-text Risk Agent reply. |
 | `/decisions/discuss` | A plain-text Decision Agent reply. |
 | `/reviews` | Reviewer comments. Body: `review_type`, `message`, optional `context`. `review_type` is `specification`, `user_stories`, `tasks`, `risks`, `decisions`, or `discussion`. |
 | `/open-questions/reconcile` | Question texts that the current decisions already answer. |
+| `/specifications/sync` | Specification sections that must change so scope and the data model match accepted decisions and tasks. |
 | `/discussions/open-question` | A bounded Product Agent and Engineer Agent discussion, an updated specification, and any newly raised questions. |
 
 Generate and discuss bodies use `message`, optional `context`, and optional `review`. `review` is the reviewer feedback from a previous draft. The API sends it when it asks an agent to revise.

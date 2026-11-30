@@ -91,6 +91,13 @@ public class ProjectGenerationPipeline(
                 "Risks",
                 () => artifacts.GenerateRisksAsync(projectId, cancellationToken, run));
 
+            await RunStepAsync(
+                projectId,
+                run,
+                ProjectGenerationSteps.SpecificationSync,
+                "Specification sync",
+                () => artifacts.SyncSpecificationAsync(projectId, cancellationToken, run));
+
             run.Finish();
         }
         catch (OperationCanceledException)

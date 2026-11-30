@@ -6,6 +6,11 @@ public interface IAgentClient
 {
     Task<AgentReply> DiscussAsync(int projectId, string message, CancellationToken cancellationToken);
 
+    Task<SpecificationAlignment> SyncSpecificationAsync(
+        string message,
+        string? context,
+        CancellationToken cancellationToken);
+
     Task<GeneratedSpecification> GenerateInitialSpecificationAsync(
         string name,
         string? description,
@@ -65,7 +70,7 @@ public record AgentReply(DiscussResponse Response, LlmUsage Usage);
 
 public record AgentGenerationResult<T>(IReadOnlyList<T> Items, LlmUsage Usage);
 
-public record GeneratedRisk(string Title, string Description, string Severity);
+public record GeneratedRisk(string Title, string Description, string Impact, string Severity, string Mitigation);
 
 public record GeneratedDecision(string Title, string Description, string Status);
 
@@ -74,6 +79,13 @@ public record GeneratedUserStory(string Title, string Description, string Accept
 public record GeneratedTask(string Title, string Description, decimal Estimate, string UserStoryTitle);
 
 public record DiscussionTurnRecord(string Agent, string Role, string Message, string Decision);
+
+public record SpecificationAlignment(
+    string? InitialScope,
+    string? UserFlow,
+    string? Architecture,
+    string? EdgeCases,
+    LlmUsage Usage);
 
 public record GeneratedSpecification(
     DocumentRequest Document,

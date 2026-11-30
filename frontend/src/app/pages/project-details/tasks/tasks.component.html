@@ -45,7 +45,7 @@
           <div class="field">
             <label for="task-story">User Story <span class="optional">(optional)</span></label>
             <select id="task-story" formControlName="userStoryId" [disabled]="saving() || storiesLoading()">
-              <option [ngValue]="null">No user story</option>
+              <option [ngValue]="null">Foundation</option>
               @for (story of stories(); track story.id) {
                 <option [ngValue]="story.id">{{ story.title }}</option>
               }
@@ -127,7 +127,7 @@
               </div>
               <div>
                 <dt>User story</dt>
-                <dd>{{ storyTitle(task.userStoryId) || 'No user story' }}</dd>
+                <dd>{{ storyTitle(task.userStoryId) || 'Foundation' }}</dd>
               </div>
             </dl>
           </li>

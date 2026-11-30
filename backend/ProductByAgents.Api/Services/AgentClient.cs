@@ -205,6 +205,73 @@ public class AgentClient(HttpClient http, ILogger<AgentClient> logger) : IAgentC
         }
     }
 
+    public async Task<SpecificationAlignment> SyncSpecificationAsync(
+        string message,
+        string? context,
+        CancellationToken cancellationToken)
+    {
+        var payload = new AgentTurnPayload
+        {
+            Message = message,
+            Context = string.IsNullOrWhiteSpace(context) ? null : context.Trim()
+        };
+
+        try
+        {
+            using var response = await http.PostAsJsonAsync("specifications/sync", payload, cancellationToken);
+            if (!response.IsSuccessStatusCode)
+            {
+                var detail = await ReadErrorDetailAsync(response, cancellationToken);
+                logger.LogWarning(
+                    "Agents service returned {StatusCode} while aligning a specification: {Detail}",
+                    (int)response.StatusCode,
+                    detail);
+                throw new AgentsUnavailableException(
+                    string.IsNullOrWhiteSpace(detail)
+                        ? "The agents service could not align the specification."
+                        : detail,
+                    StatusCodes.Status502BadGateway);
+            }
+
+            var body = await response.Content.ReadFromJsonAsync<SpecificationSyncBody>(cancellationToken);
+            if (body is null)
+            {
+                throw new AgentsUnavailableException(
+                    "The agents service returned an empty specification alignment.",
+                    StatusCodes.Status502BadGateway);
+            }
+
+            return new SpecificationAlignment(
+                TextOrNull(body.InitialScope),
+                TextOrNull(body.UserFlow),
+                TextOrNull(body.Architecture),
+                TextOrNull(body.EdgeCases),
+                ReadUsage(body.Usage));
+        }
+        catch (AgentsUnavailableException)
+        {
+            throw;
+        }
+        catch (JsonException ex)
+        {
+            logger.LogError(ex, "Agents service returned an unreadable specification alignment.");
+            throw new AgentsUnavailableException(
+                "The agents service returned an unexpected specification alignment.",
+                StatusCodes.Status502BadGateway,
+                ex);
+        }
+        catch (HttpRequestException ex)
+        {
+            logger.LogError(ex, "Agents service is unreachable while aligning a specification.");
+            throw Unavailable(ex);
+        }
+        catch (TaskCanceledException ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            logger.LogError(ex, "Agents service timed out while aligning a specification.");
+            throw Unavailable(ex);
+        }
+    }
+
     public async Task<GeneratedSpecification> GenerateInitialSpecificationAsync(
         string name,
         string? description,
@@ -446,12 +513,17 @@ public class AgentClient(HttpClient http, ILogger<AgentClient> logger) : IAgentC
                 var mapped = map(item);
                 if (mapped is null)
                 {
-                    throw new AgentsUnavailableException(
-                        $"The agents service returned an incomplete {label} list.",
-                        StatusCodes.Status502BadGateway);
+                    continue;
                 }
 
                 results.Add(mapped);
+            }
+
+            if (results.Count == 0 && body.Items.Count > 0)
+            {
+                throw new AgentsUnavailableException(
+                    $"The agents service returned an incomplete {label} list.",
+                    StatusCodes.Status502BadGateway);
             }
 
             return new AgentGenerationResult<TResult>(results, ReadUsage(body.Usage));
@@ -483,13 +555,20 @@ public class AgentClient(HttpClient http, ILogger<AgentClient> logger) : IAgentC
     private static GeneratedRisk? MapRisk(GeneratedRiskPayload item)
     {
         var title = item.Title?.Trim();
+        var description = item.Description?.Trim();
+        var impact = item.Impact?.Trim();
+        var mitigation = item.Mitigation?.Trim();
         var severity = RiskSeverity.Canonical(item.Severity);
-        if (string.IsNullOrWhiteSpace(title) || severity is null)
+        if (string.IsNullOrWhiteSpace(title)
+            || string.IsNullOrWhiteSpace(description)
+            || string.IsNullOrWhiteSpace(impact)
+            || string.IsNullOrWhiteSpace(mitigation)
+            || severity is null)
         {
             return null;
         }
 
-        return new GeneratedRisk(title, item.Description?.Trim() ?? string.Empty, severity);
+        return new GeneratedRisk(title, description, impact, severity, mitigation);
     }
 
     private static GeneratedDecision? MapDecision(GeneratedDecisionPayload item)
@@ -521,8 +600,7 @@ public class AgentClient(HttpClient http, ILogger<AgentClient> logger) : IAgentC
     private static GeneratedTask? MapTask(GeneratedTaskPayload item)
     {
         var title = item.Title?.Trim();
-        var userStoryTitle = item.UserStoryTitle?.Trim();
-        if (string.IsNullOrWhiteSpace(title) || item.Estimate is null or < 0 || string.IsNullOrWhiteSpace(userStoryTitle))
+        if (string.IsNullOrWhiteSpace(title) || item.Estimate is null or < 0)
         {
             return null;
         }
@@ -531,7 +609,7 @@ public class AgentClient(HttpClient http, ILogger<AgentClient> logger) : IAgentC
             title,
             item.Description?.Trim() ?? string.Empty,
             item.Estimate.Value,
-            userStoryTitle);
+            item.UserStoryTitle?.Trim() ?? string.Empty);
     }
 
     private static LlmUsage ReadUsage(TokenUsageBody? usage) =>
@@ -625,7 +703,11 @@ public class AgentClient(HttpClient http, ILogger<AgentClient> logger) : IAgentC
 
         public string? Description { get; init; }
 
+        public string? Impact { get; init; }
+
         public string? Severity { get; init; }
+
+        public string? Mitigation { get; init; }
     }
 
     private sealed class GeneratedDecisionPayload
@@ -784,6 +866,22 @@ public class AgentClient(HttpClient http, ILogger<AgentClient> logger) : IAgentC
         public string? Message { get; init; }
 
         public string? Decision { get; init; }
+    }
+
+    private static string? TextOrNull(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+    private sealed class SpecificationSyncBody
+    {
+        public string? InitialScope { get; init; }
+
+        public string? UserFlow { get; init; }
+
+        public string? Architecture { get; init; }
+
+        public string? EdgeCases { get; init; }
+
+        public TokenUsageBody? Usage { get; init; }
     }
 
     private sealed class SpecificationResult

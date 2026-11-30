@@ -11,7 +11,11 @@ public class RiskRequest : IValidatableObject
 
     public string? Description { get; set; }
 
+    public string? Impact { get; set; }
+
     public string? Severity { get; set; }
+
+    public string? Mitigation { get; set; }
 
     public string? Status { get; set; }
 
@@ -43,7 +47,9 @@ public record RiskResponse(
     int ProjectId,
     string Title,
     string Description,
+    string Impact,
     string Severity,
+    string Mitigation,
     string Status,
     DateTime CreatedAt,
     DateTime UpdatedAt);

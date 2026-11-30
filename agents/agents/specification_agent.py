@@ -47,6 +47,7 @@ class SpecificationAgent:
         self.system_prompt = self._prompts[mode]
         self.update_prompt = self.prompt_service.render(self.update_template)
         self.reconcile_prompt = self.prompt_service.render("open_questions_reconcile.j2")
+        self.sync_prompt = self.prompt_service.render("specification_sync.j2")
 
     def respond(self, message: str, context: str | None = None) -> str:
         if self.mode == "generation":
@@ -135,6 +136,10 @@ class SpecificationAgent:
         raw = self._complete(self.reconcile_prompt, message, context, max_tokens=2048)
         return parse_resolved_questions(raw)
 
+    def sync(self, message: str, context: str | None = None) -> dict[str, str]:
+        raw = self._complete(self.sync_prompt, message, context, max_tokens=4096)
+        return parse_specification_sync(raw)
+
     def _complete(
         self,
         system_prompt: str,
@@ -188,6 +193,22 @@ def parse_specification_update(raw: str) -> tuple[dict[str, str], list[str] | No
     if not sections and model_questions is None:
         raise LlmCallError("The specification update did not include any section.")
     return sections, model_questions
+
+
+SYNC_SECTION_KEYS = ("initialScope", "userFlow", "architecture", "edgeCases")
+
+
+def parse_specification_sync(raw: str) -> dict[str, str]:
+    """Read the sections that must change so the specification matches later choices."""
+    payload = _load_json_object(raw)
+    sections: dict[str, str] = {}
+    for key in SYNC_SECTION_KEYS:
+        if key not in payload:
+            continue
+        text = _as_text(payload.get(key), key).strip()
+        if text:
+            sections[key] = text
+    return sections
 
 
 def parse_resolved_questions(raw: str) -> list[str]:

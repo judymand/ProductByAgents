@@ -73,10 +73,11 @@ flowchart TD
   taskReview --> risks["Risk Agent writes risks from the specification and accepted decisions"]
   hasStories -->|No| risks
   risks --> riskReview["Reviewer Agent checks the risks"]
-  riskReview --> saved["The project holds a specification, decisions, stories, tasks, and risks"]
+  riskReview --> align["Specification Agent aligns the specification with accepted decisions and the task data model"]
+  align --> saved["The project holds a specification, decisions, stories, tasks, and risks"]
 ```
 
-Tasks are skipped when no user stories were saved. Later agents see a decision only when its status is Accepted. Token usage is stored per project and shown on the Costs tab. The build conversation records the draft, review, and revision messages.
+Tasks are skipped when no user stories were saved. The Engineer Agent writes shared foundation tasks first, then tasks for one user story at a time. That step is not approved while a saved user story has no linked task. After a user-story revision, the reviewer checks that every requirement from the first draft is still present. A revision that drops one is discarded and the first draft is saved. Later agents see a decision only when its status is Accepted. After risks, the Specification Agent rewrites initial scope, user flow, architecture, or edge cases only where they contradict those decisions or the data model in the tasks. Token usage is stored per project and shown on the Costs tab. The build conversation records the draft, review, and revision messages.
 
 ## What happens when you discuss an open question
 

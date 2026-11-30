@@ -6,6 +6,8 @@ namespace ProductByAgents.Api.Services;
 public interface IGenerationLog
 {
     void Report(string step, string phase, string actor, string message);
+
+    void AddError(string error);
 }
 
 public static class GenerationPhases

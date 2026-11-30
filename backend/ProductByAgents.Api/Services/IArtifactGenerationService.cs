@@ -28,4 +28,9 @@ public interface IArtifactGenerationService
         int projectId,
         CancellationToken cancellationToken,
         IGenerationLog? log = null);
+
+    Task<IReadOnlyList<string>?> SyncSpecificationAsync(
+        int projectId,
+        CancellationToken cancellationToken,
+        IGenerationLog? log = null);
 }

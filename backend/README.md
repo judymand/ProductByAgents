@@ -25,8 +25,8 @@ Start the agents service before creating a project or generating artifacts. Call
 ## Responsibilities
 
 - Projects, the specification document, open questions, user stories, tasks, risks, and decisions.
-- The generation pipeline started by `POST /api/projects`. Status is available at `GET /api/projects/{id}/generation` until the process restarts. The pipeline order is specification, decisions, open-question reconciliation, user stories, tasks, then risks.
-- One review pass per generated artifact. If the reviewer does not approve, the drafting agent revises once. The first draft is kept when the agents service is unavailable or a revision comes back empty.
+- The generation pipeline started by `POST /api/projects`. Status is available at `GET /api/projects/{id}/generation` until the process restarts. The pipeline order is specification, decisions, open-question reconciliation, user stories, tasks, risks, then a specification sync with the accepted decisions and the task data model.
+- One review pass per generated artifact. If the reviewer does not approve, the drafting agent revises once. The first draft is kept when the agents service is unavailable or a revision comes back empty. After a user-story revision, the reviewer checks that every requirement from the first draft is still present, and the first draft is kept when one was omitted. Task generation also withholds approval while a saved user story has no linked task.
 - Open-question discussions. The API keeps the in-progress session and persists the transcript, the updated document, and newly raised questions.
 - Token usage. Each model call returned by the agents service is priced and stored as a usage cost.
 

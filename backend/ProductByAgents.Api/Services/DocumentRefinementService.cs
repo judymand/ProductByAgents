@@ -78,7 +78,13 @@ public class DocumentRefinementService(
                 review.Usage.OutputTokens,
                 cancellationToken);
             var comments = review.Response.Message;
-            if (!string.IsNullOrWhiteSpace(comments) && !ReviewOutcome.IsApproved(comments))
+            if (string.IsNullOrWhiteSpace(comments))
+            {
+                const string missingReview = "The reviewer returned no comments on the specification. The draft will be saved.";
+                log?.Report(ProjectGenerationSteps.Specification, GenerationPhases.Reviewing, "Reviewer Agent", missingReview);
+                await SayReviewAsync(projectId, missingReview, cancellationToken);
+            }
+            else if (!ReviewOutcome.IsApproved(comments))
             {
                 log?.Report(ProjectGenerationSteps.Specification, GenerationPhases.Reviewing, "Reviewer Agent", comments);
                 await SayReviewAsync(projectId, comments, cancellationToken);

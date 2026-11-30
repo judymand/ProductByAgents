@@ -38,7 +38,9 @@ export class RisksComponent {
   readonly form = this.formBuilder.nonNullable.group({
     title: ['', [Validators.required, Validators.maxLength(200)]],
     description: [''],
+    impact: [''],
     severity: this.formBuilder.nonNullable.control<RiskSeverity>('Medium', Validators.required),
+    mitigation: [''],
   });
 
   constructor() {
@@ -80,7 +82,7 @@ export class RisksComponent {
   }
 
   openForm(): void {
-    this.form.reset({ title: '', description: '', severity: 'Medium' });
+    this.form.reset({ title: '', description: '', impact: '', severity: 'Medium', mitigation: '' });
     this.saveError.set(null);
     this.generateNote.set(null);
     this.formOpen.set(true);
@@ -146,7 +148,9 @@ export class RisksComponent {
       .create(projectId, {
         title,
         description: this.form.controls.description.value.trim(),
+        impact: this.form.controls.impact.value.trim(),
         severity: this.form.controls.severity.value,
+        mitigation: this.form.controls.mitigation.value.trim(),
         status: 'Open',
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -181,7 +185,9 @@ export class RisksComponent {
       .update(this.projectId(), risk.id, {
         title: risk.title,
         description: risk.description,
+        impact: risk.impact,
         severity: risk.severity,
+        mitigation: risk.mitigation,
         status,
       })
       .pipe(takeUntilDestroyed(this.destroyRef))

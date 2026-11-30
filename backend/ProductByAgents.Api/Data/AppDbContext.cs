@@ -238,9 +238,17 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             .IsRequired()
             .HasColumnType("text");
 
+        risk.Property(item => item.Impact)
+            .IsRequired()
+            .HasColumnType("text");
+
         risk.Property(item => item.Severity)
             .IsRequired()
             .HasMaxLength(32);
+
+        risk.Property(item => item.Mitigation)
+            .IsRequired()
+            .HasColumnType("text");
 
         risk.Property(item => item.Status)
             .IsRequired()

@@ -23,6 +23,10 @@ class BaseAgent(ABC):
     def respond(self, message: str, context: str | None = None) -> str:
         """Return the agent's reply to a discussion message."""
 
+    def complete_turn(self, system_prompt: str, message: str) -> str:
+        """Reply to one open-question turn using the turn system prompt."""
+        raise NotImplementedError(f"{type(self).__name__} does not take open-question turns.")
+
     def _context_note(self, context: str | None) -> str:
         if context and context.strip():
             return " I reviewed the existing document and kept this aligned with it."

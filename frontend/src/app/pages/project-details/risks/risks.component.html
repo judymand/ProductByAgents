@@ -35,12 +35,20 @@
           <textarea id="risk-description" rows="3" formControlName="description" [disabled]="saving()"></textarea>
         </div>
         <div class="field">
+          <label for="risk-impact">Impact</label>
+          <textarea id="risk-impact" rows="2" formControlName="impact" [disabled]="saving()"></textarea>
+        </div>
+        <div class="field">
           <label for="risk-severity">Severity</label>
           <select id="risk-severity" formControlName="severity" [disabled]="saving()">
             @for (severity of severities; track severity) {
               <option [value]="severity">{{ severity }}</option>
             }
           </select>
+        </div>
+        <div class="field">
+          <label for="risk-mitigation">Mitigation</label>
+          <textarea id="risk-mitigation" rows="2" formControlName="mitigation" [disabled]="saving()"></textarea>
         </div>
         @if (saveError()) {
           <p class="form-error" role="alert">{{ saveError() }}</p>
@@ -109,6 +117,14 @@
             <div class="risk-body">
               <p class="label">Description</p>
               <p class="text">{{ risk.description || 'No description' }}</p>
+            </div>
+            <div class="risk-body">
+              <p class="label">Impact</p>
+              <p class="text">{{ risk.impact || 'No impact' }}</p>
+            </div>
+            <div class="risk-body">
+              <p class="label">Mitigation</p>
+              <p class="text">{{ risk.mitigation || 'No mitigation' }}</p>
             </div>
           </li>
         }

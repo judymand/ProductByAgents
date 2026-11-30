@@ -78,8 +78,18 @@ def parse_risks(raw: str) -> list[dict[str, str]]:
             raise LlmCallError(f"Risk {index} must be an object.")
         title = _required_text(item.get("title"), f"Risk {index} title")
         description = _required_text(item.get("description"), f"Risk {index} description")
+        impact = _required_text(item.get("impact"), f"Risk {index} impact")
         severity = _canonical(item.get("severity"), SEVERITIES, f"Risk {index} severity")
-        risks.append({"title": title, "description": description, "severity": severity})
+        mitigation = _required_text(item.get("mitigation"), f"Risk {index} mitigation")
+        risks.append(
+            {
+                "title": title,
+                "description": description,
+                "impact": impact,
+                "severity": severity,
+                "mitigation": mitigation,
+            }
+        )
     return risks
 
 
