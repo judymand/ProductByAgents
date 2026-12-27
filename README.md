@@ -103,3 +103,11 @@ A project has these tabs:
 - **Specification** — eight sections, plus open questions and recent section changes.
 - **User Stories**, **Tasks**, **Risks**, **Decisions** — generated items you can edit, and a generate action that drafts new ones.
 - **Costs** — model usage recorded for generation, discussion, and document updates.
+
+
+## Demo
+
+A 2-minute walkthrough of ProductByAgents - describe a product, and agents turn it into a specification, decisions, user stories, tasks, and risks.
+
+https://github.com/user-attachments/assets/5acec576-972f-403e-99a7-1c3d97bf0696
+
