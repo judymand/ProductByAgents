@@ -2,6 +2,13 @@
 
 Multi-agent product definition. You describe a product, and agents turn that description into a specification, decisions, user stories, tasks, and risks. You can discuss open questions with the agents and edit the results.
 
+## Demo
+
+A 2-minute walkthrough of ProductByAgents - describe a product, and agents turn it into a specification, decisions, user stories, tasks, and risks.
+
+https://github.com/user-attachments/assets/5acec576-972f-403e-99a7-1c3d97bf0696
+
+
 ## Architecture
 
 The Angular app talks only to the .NET API. The API owns PostgreSQL and calls the Python agents service. The agents service runs the model calls and does not access the database.
@@ -104,10 +111,4 @@ A project has these tabs:
 - **User Stories**, **Tasks**, **Risks**, **Decisions** — generated items you can edit, and a generate action that drafts new ones.
 - **Costs** — model usage recorded for generation, discussion, and document updates.
 
-
-## Demo
-
-A 2-minute walkthrough of ProductByAgents - describe a product, and agents turn it into a specification, decisions, user stories, tasks, and risks.
-
-https://github.com/user-attachments/assets/5acec576-972f-403e-99a7-1c3d97bf0696
 
